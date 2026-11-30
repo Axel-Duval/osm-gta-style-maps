@@ -1,0 +1,10 @@
+{
+  "block": "#a5b2c3",
+  "road": "#cbcfd4",
+  "major": "#cfccb6",
+  "water": "#76bbe0",
+  "park": "#84ac96",
+  "building_small": "#b6c0cc",
+  "building": "#9cabbf",
+  "building_large": "#8395b0"
+}
