@@ -10,7 +10,7 @@ Render any city from OpenStreetMap data in the style of the GTA VI map: blue-gre
 
 ```bash
 cd docs && python3 -m http.server 8000   # then open http://localhost:8000
-node --test tests/                       # geometry tests, run from the repo root
+node --test                              # geometry tests, run from the repo root
 ```
 
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys `docs/` to GitHub Pages on every push to `main`. Enable it once under Settings → Pages → Source: **GitHub Actions**.
