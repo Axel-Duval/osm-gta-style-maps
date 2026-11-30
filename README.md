@@ -35,6 +35,8 @@ Share a map with a link: `https://gta-maps.duvalax.com/#q=Lyon%2C+France&r=1600`
 
 There is no backend. Your browser geocodes the place with Nominatim, downloads the data from Overpass (with mirror fallback and an IndexedDB cache) and draws on a canvas. The OpenStreetMap credit is drawn into the PNG. Dense cities can take a minute or more because the public Overpass servers are shared. A repeat visit uses the cache.
 
+> **Be kind to the free servers.** OpenStreetMap's Overpass and Nominatim services are run by volunteers. Stick to the smaller areas unless you need more, and avoid generating maps in bulk. The Python version caches responses in `cache/`, so re-rendering the same area costs the servers nothing.
+
 ### Run the site locally
 
 The site is the static folder [`docs/`](docs):
@@ -153,6 +155,8 @@ The script does not know what each colour represents. Copy `palette.json`, assig
 - If a coastline enters the frame but does not cross it fully, the sea is not filled.
 
 ## 📜 Licence and credits
+
+The code is released under the [MIT licence](LICENSE).
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Credit OpenStreetMap whenever you publish a rendered map.
 
