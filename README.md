@@ -28,14 +28,14 @@ Blue-grey blocks, light grey streets, beige main roads, sky-blue water and soft 
 
 1. Type a place and press **Enter**. Coordinates like `25.774, -80.188` work too.
 2. Watch the map fill in layer by layer.
-3. Pick the area (1.6, 3.2 or 4.8 km wide) and the resolution (2048 to 6400 px).
+3. Pick the area (0.4, 0.8, 1.6, 3.2 or 4.8 km wide) and the resolution (2048 to 6400 px).
 4. Hit **Download PNG**.
 
-Share a map with a link: `https://gta-maps.duvalax.com/#q=Lyon%2C+France&r=1600`. `r` is the half-width in metres: `800`, `1600` or `2400`.
+Share a map with a link: `https://gta-maps.duvalax.com/#q=Lyon%2C+France&r=1600`. `r` is the half-width in metres: `200`, `400`, `800`, `1600` or `2400`.
 
-There is no backend. Your browser geocodes the place with Nominatim, downloads the data from Overpass (with mirror fallback and an IndexedDB cache) and draws on a canvas. The OpenStreetMap credit is drawn into the PNG. Dense cities can take a minute or more because the public Overpass servers are shared. A repeat visit uses the cache.
+There is no backend. Your browser geocodes the place with Nominatim, downloads a handful of pre-built vector tiles from [OpenFreeMap](https://openfreemap.org) and draws them on a canvas, so a map loads in a few seconds. If the tile server is unreachable, it falls back to the Overpass API (with mirrors and an IndexedDB cache), which can take a minute or more on dense areas. The credit is drawn into the PNG.
 
-> **Be kind to the free servers.** OpenStreetMap's Overpass and Nominatim services are run by volunteers. Stick to the smaller areas unless you need more, and avoid generating maps in bulk. The Python version caches responses in `cache/`, so re-rendering the same area costs the servers nothing.
+> **Be kind to the free servers.** Nominatim, OpenFreeMap and Overpass are free services for the whole community. Avoid generating maps in bulk. The Python version queries Overpass but caches responses in `cache/`, so re-rendering the same area costs the servers nothing.
 
 ### Run the site locally
 
@@ -118,7 +118,7 @@ Keep the radius under about 3000 m. Bigger areas make very large requests that s
    3. roads, thin to wide, with widths set in metres. Footways are 2.5 m, residential streets 9 m, primary roads 15 m and motorways 20 m. Primary roads and wider are drawn in beige;
    4. buildings, shaded by footprint. Footprints over 4000 m² are dark and under 150 m² are light. A quarter of the others are lightened at random, with a fixed seed, to get the mosaic look.
 
-Edit `ROAD_STYLES` in `render.py` to change which roads appear and how wide they are. The web version has the same table in [`docs/js/osm.js`](docs/js/osm.js), and its palette lives in [`docs/js/draw.js`](docs/js/draw.js).
+Edit `ROAD_STYLES` in `render.py` to change which roads appear and how wide they are. The web version has the same table in [`docs/js/osm.js`](docs/js/osm.js), [`docs/js/tiles.js`](docs/js/tiles.js) maps the tile road classes onto it, and its palette lives in [`docs/js/draw.js`](docs/js/draw.js).
 
 ## 🎨 The palette
 
@@ -152,12 +152,12 @@ The script does not know what each colour represents. Copy `palette.json`, assig
 
 - Building colour depends only on footprint, not on building type.
 - No railways, labels or terrain.
-- If a coastline enters the frame but does not cross it fully, the sea is not filled.
+- If a coastline enters the frame but does not cross it fully, the sea is not filled. The web version avoids this because the tiles include sea polygons.
 
 ## 📜 Licence and credits
 
 The code is released under the [MIT licence](LICENSE).
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Credit OpenStreetMap whenever you publish a rendered map.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Credit OpenStreetMap whenever you publish a rendered map. The web version uses vector tiles from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), and draws both credits into its PNGs.
 
 Colours are inspired by the GTA VI map. This project is not affiliated with Rockstar Games.

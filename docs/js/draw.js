@@ -1,5 +1,5 @@
 // Canvas renderer, mirroring render.py: background, sea, parks, water, roads (thin to wide), buildings.
-import { ROAD_STYLES } from "./osm.js";
+import { OSM_ATTRIBUTION, ROAD_STYLES } from "./osm.js";
 
 export const PALETTE = {
   block: "#a5b2c3",
@@ -11,8 +11,6 @@ export const PALETTE = {
   building: "#9cabbf",
   building_large: "#8395b0",
 };
-
-const ATTRIBUTION = "© OpenStreetMap contributors";
 
 // Stable pseudo-random value in [0, 1) from a string, so the same building always gets the same shade.
 function hash01(str) {
@@ -32,6 +30,34 @@ function tracePath(ctx, rings) {
   }
 }
 
+/** Run `fn(chunk)` for every chunk, clipped to the chunk's own rectangle when it has one. */
+function eachChunk(ctx, layers, scale, fn) {
+  const pad = 0.75 / scale; // overlap by under a pixel so neighbouring tiles leave no hairline gap
+  for (const chunk of layers.chunks) {
+    if (!chunk.clip) {
+      fn(chunk);
+      continue;
+    }
+    const [x0, y0, x1, y1] = chunk.clip;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad);
+    ctx.clip();
+    fn(chunk);
+    ctx.restore();
+  }
+}
+
+function fillShapes(ctx, shapes, colour) {
+  ctx.fillStyle = colour;
+  for (const s of shapes) {
+    ctx.beginPath();
+    tracePath(ctx, s.outer);
+    tracePath(ctx, s.inner);
+    ctx.fill("evenodd");
+  }
+}
+
 /** Draw whatever has been loaded so far onto a square canvas context of `size` px covering ±radius metres. */
 export function draw(ctx, size, radius, layers, palette = PALETTE) {
   const scale = size / (2 * radius);
@@ -44,63 +70,56 @@ export function draw(ctx, size, radius, layers, palette = PALETTE) {
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 
-  ctx.fillStyle = palette.water;
-  ctx.beginPath();
-  tracePath(ctx, layers.sea);
-  ctx.fill();
-
-  ctx.fillStyle = palette.park;
-  for (const s of layers.parks) {
+  eachChunk(ctx, layers, scale, (c) => {
+    ctx.fillStyle = palette.water;
     ctx.beginPath();
-    tracePath(ctx, s.outer);
-    tracePath(ctx, s.inner);
-    ctx.fill("evenodd");
-  }
+    tracePath(ctx, c.sea);
+    ctx.fill();
+  });
 
-  ctx.fillStyle = palette.water;
-  for (const s of layers.water) {
-    ctx.beginPath();
-    tracePath(ctx, s.outer);
-    tracePath(ctx, s.inner);
-    ctx.fill("evenodd");
-  }
+  eachChunk(ctx, layers, scale, (c) => fillShapes(ctx, c.parks, palette.park));
+  eachChunk(ctx, layers, scale, (c) => fillShapes(ctx, c.water, palette.water));
 
   ROAD_STYLES.forEach((style, i) => {
-    const lines = layers.roads[i];
-    if (!lines.length) return;
-    ctx.strokeStyle = palette[style.colour];
-    ctx.lineWidth = style.width;
-    ctx.beginPath();
-    for (const line of lines) {
-      ctx.moveTo(line[0][0], line[0][1]);
-      for (let k = 1; k < line.length; k++) ctx.lineTo(line[k][0], line[k][1]);
-    }
-    ctx.stroke();
+    eachChunk(ctx, layers, scale, (c) => {
+      const lines = c.roads[i];
+      if (!lines.length) return;
+      ctx.strokeStyle = palette[style.colour];
+      ctx.lineWidth = style.width;
+      ctx.beginPath();
+      for (const line of lines) {
+        ctx.moveTo(line[0][0], line[0][1]);
+        for (let k = 1; k < line.length; k++) ctx.lineTo(line[k][0], line[k][1]);
+      }
+      ctx.stroke();
+    });
   });
 
   ctx.strokeStyle = palette.block;
   ctx.lineWidth = Math.max(0.6, 0.5 / scale); // keep outlines visible on small previews
-  for (const b of layers.buildings) {
-    let colour = palette.building;
-    if (b.area > 4000) colour = palette.building_large;
-    else if (b.area < 150 || hash01(b.id) < 0.25) colour = palette.building_small;
-    ctx.fillStyle = colour;
-    ctx.beginPath();
-    tracePath(ctx, b.outer);
-    tracePath(ctx, b.inner);
-    ctx.fill("evenodd");
-    ctx.stroke();
-  }
+  eachChunk(ctx, layers, scale, (c) => {
+    for (const b of c.buildings) {
+      let colour = palette.building;
+      if (b.area > 4000) colour = palette.building_large;
+      else if (b.area < 150 || hash01(b.id) < 0.25) colour = palette.building_small;
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      tracePath(ctx, b.outer);
+      tracePath(ctx, b.inner);
+      ctx.fill("evenodd");
+      ctx.stroke();
+    }
+  });
 
-  drawAttribution(ctx, size);
+  drawAttribution(ctx, size, layers.attribution ?? OSM_ATTRIBUTION);
 }
 
-function drawAttribution(ctx, size) {
+function drawAttribution(ctx, size, text) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const fontPx = Math.max(11, Math.round(size * 0.0095));
   ctx.font = `500 ${fontPx}px system-ui, -apple-system, "Segoe UI", sans-serif`;
   const pad = fontPx * 0.6;
-  const w = ctx.measureText(ATTRIBUTION).width + pad * 2;
+  const w = ctx.measureText(text).width + pad * 2;
   const h = fontPx + pad * 1.4;
   const x = size - w - fontPx;
   const y = size - h - fontPx;
@@ -110,5 +129,5 @@ function drawAttribution(ctx, size) {
   ctx.fill();
   ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
   ctx.textBaseline = "middle";
-  ctx.fillText(ATTRIBUTION, x + pad, y + h / 2 + 1);
+  ctx.fillText(text, x + pad, y + h / 2 + 1);
 }

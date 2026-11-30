@@ -11,13 +11,19 @@ export const ROAD_STYLES = [
   { types: ["trunk", "motorway"], width: 20, colour: "major" },
 ];
 
-export const emptyLayers = () => ({
+export const OSM_ATTRIBUTION = "© OpenStreetMap contributors";
+
+/** A chunk holds the shapes of one source area. `clip` is a [minX, minY, maxX, maxY] rectangle in metres, or null. */
+export const emptyChunk = (clip = null) => ({
+  clip,
   sea: [],
   water: [],
   parks: [],
   roads: ROAD_STYLES.map(() => []),
   buildings: [],
 });
+
+export const emptyLayers = () => ({ chunks: [emptyChunk()], attribution: OSM_ATTRIBUTION });
 
 export const MIRRORS = [
   "https://overpass-api.de/api/interpreter",
@@ -219,6 +225,7 @@ export async function fetchCity({ lat, lon, radius, signal, onUpdate, onStatus }
   ];
 
   const layers = emptyLayers();
+  const chunk = layers.chunks[0];
   const maps = { water: new Map(), parks: new Map(), buildings: new Map() };
   const roadIds = new Set();
   let done = 0;
@@ -229,7 +236,7 @@ export async function fetchCity({ lat, lon, radius, signal, onUpdate, onStatus }
   const apply = ({ layer }, json) => {
     const els = json.elements || [];
     if (layer === "coast") {
-      layers.sea = seaFromCoastlines(
+      chunk.sea = seaFromCoastlines(
         els.filter((el) => el.type === "way").map((el) => toPts(el.geometry, project)),
         radius,
       );
@@ -238,11 +245,11 @@ export async function fetchCity({ lat, lon, radius, signal, onUpdate, onStatus }
         const style = roadStyleOf.get(el.tags?.highway);
         if (style === undefined || el.tags.area === "yes" || roadIds.has(el.id)) continue;
         roadIds.add(el.id);
-        layers.roads[style].push(toPts(el.geometry, project));
+        chunk.roads[style].push(toPts(el.geometry, project));
       }
     } else {
       addShapes(maps[layer], els, project);
-      layers[layer] = [...maps[layer].values()];
+      chunk[layer] = [...maps[layer].values()];
     }
   };
 

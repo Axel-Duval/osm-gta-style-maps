@@ -1,5 +1,6 @@
 import { draw } from "./draw.js";
-import { emptyLayers, fetchCity, geocode } from "./osm.js";
+import { emptyLayers, fetchCity, geocode, ROAD_STYLES } from "./osm.js";
+import { fetchCityTiles } from "./tiles.js";
 
 const $ = (id) => document.getElementById(id);
 const form = $("search");
@@ -32,12 +33,26 @@ function setProgress(fraction, text) {
 }
 
 const LAYER_LABELS = {
+  tiles: "map tiles",
   water: "water",
   coast: "coastline",
   parks: "parks",
   roads: "roads",
   buildings: "buildings",
 };
+
+/** Vector tiles first (fast, light on shared servers); Overpass only if the tile source fails. */
+async function loadMap({ lat, lon, radius, signal, onUpdate }) {
+  try {
+    return await fetchCityTiles({ lat, lon, radius, signal, onUpdate, layers: emptyLayers(), roadStyleCount: ROAD_STYLES.length });
+  } catch (err) {
+    if (err.name === "AbortError") throw err;
+    console.warn("Vector tiles failed, falling back to Overpass", err);
+    draw(ctx, PREVIEW_SIZE, radius, emptyLayers());
+    setProgress(0.05, "Map tiles unavailable. Falling back to the OpenStreetMap servers, which is slower…");
+    return fetchCity({ lat, lon, radius, signal, onUpdate, onStatus: (msg) => (statusEl.textContent = msg) });
+  }
+}
 
 function updateUrl(query, radius) {
   const params = new URLSearchParams({ q: query });
@@ -71,15 +86,14 @@ async function run(query, { scroll = true } = {}) {
     const short = place.name.split(",").slice(0, 2).join(",").trim();
     $("place-name").textContent = short || query;
     $("place-sub").textContent = place.name;
-    setProgress(0.05, "Downloading map data from OpenStreetMap…");
+    setProgress(0.05, "Downloading map data…");
 
     let raf = 0;
-    const layers = await fetchCity({
+    const layers = await loadMap({
       lat: Number(place.lat.toFixed(4)),
       lon: Number(place.lon.toFixed(4)),
       radius,
       signal,
-      onStatus: (msg) => (statusEl.textContent = msg),
       onUpdate: (data, p) => {
         setProgress(0.05 + 0.95 * (p.done / p.total), `Loaded ${LAYER_LABELS[p.layer]} (${p.done}/${p.total})…`);
         cancelAnimationFrame(raf);

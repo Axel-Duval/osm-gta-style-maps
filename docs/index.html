@@ -61,9 +61,11 @@
         <div class="controls">
           <label>Area
             <select id="area">
+              <option value="200">Block · 0.4 km</option>
+              <option value="400">Street · 0.8 km</option>
               <option value="800">Neighbourhood · 1.6 km</option>
               <option value="1600" selected>Standard · 3.2 km</option>
-              <option value="2400">Large · 4.8 km (slow)</option>
+              <option value="2400">Large · 4.8 km</option>
             </select>
           </label>
           <label>Resolution
@@ -96,11 +98,11 @@
     <section class="info">
       <article>
         <h3>All in your browser</h3>
-        <p>No account and no server. Your browser fetches the data from OpenStreetMap and draws the map itself.</p>
+        <p>No account and no server. Your browser downloads pre-built OpenStreetMap tiles from OpenFreeMap and draws the map itself.</p>
       </article>
       <article>
-        <h3>Be patient with big cities</h3>
-        <p>Dense areas have hundreds of thousands of buildings and the public servers are shared. Expect 10 to 60 seconds, and a repeat visit is instant thanks to the cache. The servers are free and run by volunteers, so please be kind to them and skip bulk generation.</p>
+        <h3>Fast and gentle on free servers</h3>
+        <p>Maps load in a few seconds from pre-built tiles, so no heavy queries hit the shared OpenStreetMap servers. If the tile server is down, the site falls back to the public Overpass servers, which can take a minute or more. They are free and run by volunteers, so please skip bulk generation.</p>
       </article>
       <article>
         <h3>Want more control?</h3>
@@ -110,7 +112,7 @@
   </main>
 
   <footer>
-    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Places found with Nominatim.</p>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, tiles by <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a>. Places found with Nominatim.</p>
     <p>Colours are inspired by the GTA VI map. Not affiliated with Rockstar Games.</p>
   </footer>
 
