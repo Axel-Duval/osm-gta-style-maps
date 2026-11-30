@@ -1,23 +1,52 @@
-# osm-gta-style-maps
+<div align="center">
 
-Render any city from OpenStreetMap data in the style of the GTA VI map: blue-grey blocks, light grey streets, beige main roads, sky-blue water and soft green parks.
+<h1>GTA-STYLE MAPS</h1>
 
-![Paris](examples/paris.jpg)
+<p><strong>Type a city. Get the big-map look. Download the PNG.</strong></p>
 
-## Web version
+[![Play it now](https://img.shields.io/badge/%E2%96%B6%20PLAY%20IT%20NOW-gta--maps.duvalax.com-ff4f9a?style=for-the-badge)](https://gta-maps.duvalax.com/)
 
-[`docs/`](docs) contains a static site that does the same thing in the browser: type a place, press Enter, download the PNG. It geocodes with Nominatim, fetches data from Overpass (with mirror fallback and an IndexedDB cache) and draws on a canvas. There is no backend.
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-ffa14a?style=flat-square&logo=python&logoColor=white)
+![Data: OpenStreetMap](https://img.shields.io/badge/data-OpenStreetMap-76bbe0?style=flat-square)
+![Runs in the browser](https://img.shields.io/badge/runs%20in-your%20browser-8b5cf6?style=flat-square)
+
+<a href="https://gta-maps.duvalax.com/"><img src="examples/paris.jpg" alt="Paris rendered in the style of the GTA VI map" width="640"></a>
+
+</div>
+
+Blue-grey blocks, light grey streets, beige main roads, sky-blue water and soft green parks. Any city on Earth, rendered from OpenStreetMap data in the style of the GTA VI map.
+
+|  | Play online | Run it yourself |
+|---|---|---|
+| **How** | Open the site, type a place, press Enter | `python render.py "Lyon, France"` |
+| **Best for** | Quick maps, no install | Bigger areas, custom palettes, high resolutions |
+| **Max size** | 6400 px, 4.8 km wide | Any resolution. Keep the radius under about 3 km |
+
+## 🎮 Play it in your browser
+
+**[gta-maps.duvalax.com](https://gta-maps.duvalax.com/)**
+
+1. Type a place and press **Enter**. Coordinates like `25.774, -80.188` work too.
+2. Watch the map fill in layer by layer.
+3. Pick the area (1.6, 3.2 or 4.8 km wide) and the resolution (2048 to 6400 px).
+4. Hit **Download PNG**.
+
+Share a map with a link: `https://gta-maps.duvalax.com/#q=Lyon%2C+France&r=1600`. `r` is the half-width in metres: `800`, `1600` or `2400`.
+
+There is no backend. Your browser geocodes the place with Nominatim, downloads the data from Overpass (with mirror fallback and an IndexedDB cache) and draws on a canvas. The OpenStreetMap credit is drawn into the PNG. Dense cities can take a minute or more because the public Overpass servers are shared. A repeat visit uses the cache.
+
+### Run the site locally
+
+The site is the static folder [`docs/`](docs):
 
 ```bash
 cd docs && python3 -m http.server 8000   # then open http://localhost:8000
 node --test                              # geometry tests, run from the repo root
 ```
 
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys `docs/` to GitHub Pages on every push to `main`. Enable it once under Settings → Pages → Source: **GitHub Actions**.
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) runs the tests and deploys `docs/` to GitHub Pages on every push to `main`. To host your own copy, enable it once under Settings → Pages → Source: **GitHub Actions**.
 
-The Python version below remains the one to use for bigger areas, custom palettes and higher resolutions.
-
-## Install
+## 🔧 Install the Python version
 
 Requires Python 3.10 or later.
 
@@ -27,15 +56,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## Render a city
+## 🏙️ Render a city
 
 ```bash
 python render.py "Lyon, France"
 ```
 
-This writes `lyon-france.png`, a 3200 × 3200 px square 3.2 km wide around the city centre.
+This writes `lyon-france.png`, a 3200 × 3200 px square 3.2 km wide around the city centre. **Mission passed.**
 
-More examples:
+More missions:
 
 ```bash
 # Exact coordinates and a bigger area (4 km wide)
@@ -47,6 +76,8 @@ python render.py "Manhattan, New York" --dpi 400
 # Use your own palette
 python render.py "Marseille, France" --palette my-palette.json
 ```
+
+### 🕹️ Controls
 
 | Option | Default | Effect |
 |---|---|---|
@@ -60,7 +91,7 @@ python render.py "Marseille, France" --palette my-palette.json
 | `--overpass-url` | `https://overpass-api.de/api` | Overpass server |
 | `--cache` | `cache` | Folder where OSM responses are cached |
 
-### Rendering is slow or fails
+### 🚨 Wasted? Rendering is slow or fails
 
 Almost all the time is spent waiting for the Overpass API, not drawing. Buildings are the heaviest request. A dense 3 km area can take several minutes.
 
@@ -74,7 +105,7 @@ Responses are cached in `cache/`, so a second render of the same area is instant
 
 Keep the radius under about 3000 m. Bigger areas make very large requests that servers may reject.
 
-## How it works
+## ⚙️ How it works
 
 1. **Download.** [osmnx](https://osmnx.readthedocs.io) queries Overpass for five layers around the centre: water, coastline, green spaces, buildings and roads.
 2. **Project.** Everything is converted to UTM so distances are in metres.
@@ -85,24 +116,24 @@ Keep the radius under about 3000 m. Bigger areas make very large requests that s
    3. roads, thin to wide, with widths set in metres. Footways are 2.5 m, residential streets 9 m, primary roads 15 m and motorways 20 m. Primary roads and wider are drawn in beige;
    4. buildings, shaded by footprint. Footprints over 4000 m² are dark and under 150 m² are light. A quarter of the others are lightened at random, with a fixed seed, to get the mosaic look.
 
-Edit `ROAD_STYLES` in `render.py` to change which roads appear and how wide they are.
+Edit `ROAD_STYLES` in `render.py` to change which roads appear and how wide they are. The web version has the same table in [`docs/js/osm.js`](docs/js/osm.js), and its palette lives in [`docs/js/draw.js`](docs/js/draw.js).
 
-## Palette
+## 🎨 The palette
 
 `palette.json`:
 
 | Key | Colour | Used for |
 |---|---|---|
-| `block` | `#a5b2c3` | Background, city blocks |
-| `road` | `#cbcfd4` | Streets and paths |
-| `major` | `#cfccb6` | Primary roads, trunks, motorways |
-| `water` | `#76bbe0` | Rivers, lakes, sea |
-| `park` | `#84ac96` | Parks, gardens, woods, pitches |
-| `building_small` | `#b6c0cc` | Small buildings and random light patches |
-| `building` | `#9cabbf` | Standard buildings |
-| `building_large` | `#8395b0` | Large buildings |
+| `block` | ![#a5b2c3](https://img.shields.io/badge/%23a5b2c3-a5b2c3?style=flat-square) | Background, city blocks |
+| `road` | ![#cbcfd4](https://img.shields.io/badge/%23cbcfd4-cbcfd4?style=flat-square) | Streets and paths |
+| `major` | ![#cfccb6](https://img.shields.io/badge/%23cfccb6-cfccb6?style=flat-square) | Primary roads, trunks, motorways |
+| `water` | ![#76bbe0](https://img.shields.io/badge/%2376bbe0-76bbe0?style=flat-square) | Rivers, lakes, sea |
+| `park` | ![#84ac96](https://img.shields.io/badge/%2384ac96-84ac96?style=flat-square) | Parks, gardens, woods, pitches |
+| `building_small` | ![#b6c0cc](https://img.shields.io/badge/%23b6c0cc-b6c0cc?style=flat-square) | Small buildings and random light patches |
+| `building` | ![#9cabbf](https://img.shields.io/badge/%239cabbf-9cabbf?style=flat-square) | Standard buildings |
+| `building_large` | ![#8395b0](https://img.shields.io/badge/%238395b0-8395b0?style=flat-square) | Large buildings |
 
-### Make a palette from another map
+### Steal a palette from another map
 
 `extract_palette.py` finds the dominant colours of a screenshot with k-means:
 
@@ -115,13 +146,13 @@ python extract_palette.py screenshot.png --crop 0 0 900 1000 --sample 200 60
 
 The script does not know what each colour represents. Copy `palette.json`, assign the colours to the keys yourself, then pass the new file with `--palette`.
 
-## Limitations
+## 🚧 Limitations
 
 - Building colour depends only on footprint, not on building type.
 - No railways, labels or terrain.
 - If a coastline enters the frame but does not cross it fully, the sea is not filled.
 
-## Licence and credits
+## 📜 Licence and credits
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License. Credit OpenStreetMap whenever you publish a rendered map.
 
