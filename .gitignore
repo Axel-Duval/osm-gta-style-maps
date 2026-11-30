@@ -3,3 +3,4 @@ cache/
 __pycache__/
 *.png
 !examples/*.png
+!docs/*.png
