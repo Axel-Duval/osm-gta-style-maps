@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTA-style city maps from OpenStreetMap</title>
+  <meta name="description" content="Type any place, get a GTA VI-style map of it in seconds. Free, in your browser, powered by OpenStreetMap.">
+  <meta property="og:title" content="GTA-style city maps">
+  <meta property="og:description" content="Type any place, get a GTA VI-style map of it. Free and in your browser.">
+  <meta property="og:image" content="assets/paris.jpg">
+  <meta name="theme-color" content="#14102b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a5b2c3'/%3E%3Crect x='4' y='14' width='24' height='5' fill='%23cfccb6'/%3E%3Crect x='14' y='4' width='5' height='24' fill='%23cbcfd4'/%3E%3Ccircle cx='24' cy='8' r='4' fill='%2376bbe0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="./"><span class="dot"></span>GTA-style maps</a>
+    <a class="gh" href="https://github.com/Axel-Duval/osm-gta-style-maps" target="_blank" rel="noopener">GitHub ↗</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="kicker">Powered by OpenStreetMap</p>
+        <h1>Your city,<br><span class="grad">on the big map.</span></h1>
+        <p class="lede">Type any place on Earth. Get a blue-grey, beige-road, sky-blue-water map in the style of the GTA VI map. Ready to download as a PNG.</p>
+
+        <form id="search" class="search" autocomplete="off">
+          <label class="sr-only" for="q">Place</label>
+          <input id="q" name="q" type="text" placeholder="Lyon, France" enterkeyhint="go" spellcheck="false" required>
+          <button type="submit">Generate</button>
+        </form>
+
+        <div class="chips" id="chips">
+          <span>Try</span>
+          <button type="button" data-q="Paris, France">Paris</button>
+          <button type="button" data-q="Manhattan, New York">Manhattan</button>
+          <button type="button" data-q="Miami, Florida">Miami</button>
+          <button type="button" data-q="Venice, Italy">Venice</button>
+          <button type="button" data-q="Tokyo, Japan">Tokyo</button>
+          <button type="button" data-q="Rio de Janeiro, Brazil">Rio</button>
+        </div>
+      </div>
+
+      <figure class="hero-card" id="hero-card">
+        <img src="assets/paris.jpg" alt="Example: Paris rendered in GTA VI style" width="800" height="800">
+        <figcaption>Paris</figcaption>
+      </figure>
+    </section>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <div class="result-head">
+        <div>
+          <h2 id="place-name">…</h2>
+          <p id="place-sub" class="muted"></p>
+        </div>
+        <div class="controls">
+          <label>Area
+            <select id="area">
+              <option value="800">Neighbourhood · 1.6 km</option>
+              <option value="1600" selected>Standard · 3.2 km</option>
+              <option value="2400">Large · 4.8 km (slow)</option>
+            </select>
+          </label>
+          <label>Resolution
+            <select id="res">
+              <option value="2048">2048 px</option>
+              <option value="3200" selected>3200 px</option>
+              <option value="4096">4096 px</option>
+              <option value="6400">6400 px</option>
+            </select>
+          </label>
+          <button id="download" class="primary" disabled>Download PNG</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <canvas id="map" width="2048" height="2048" role="img" aria-label="Generated map"></canvas>
+        <div class="progress" id="progress">
+          <div class="bar"><i id="bar"></i></div>
+          <p id="status">Starting…</p>
+        </div>
+      </div>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="result-foot">
+        <button id="share" type="button" class="ghost">Copy link</button>
+        <span class="muted">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (ODbL). The credit is included in the PNG.</span>
+      </div>
+    </section>
+
+    <section class="info">
+      <article>
+        <h3>All in your browser</h3>
+        <p>No account and no server. Your browser fetches the data from OpenStreetMap and draws the map itself.</p>
+      </article>
+      <article>
+        <h3>Be patient with big cities</h3>
+        <p>Dense areas have hundreds of thousands of buildings and the public servers are shared. Expect 10 to 60 seconds, and a repeat visit is instant thanks to the cache.</p>
+      </article>
+      <article>
+        <h3>Want more control?</h3>
+        <p>The <a href="https://github.com/Axel-Duval/osm-gta-style-maps" target="_blank" rel="noopener">Python version</a> renders bigger areas, custom palettes and higher resolutions from the command line.</p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Places found with Nominatim.</p>
+    <p>Colours are inspired by the GTA VI map. Not affiliated with Rockstar Games.</p>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

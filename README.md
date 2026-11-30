@@ -4,6 +4,19 @@ Render any city from OpenStreetMap data in the style of the GTA VI map: blue-gre
 
 ![Paris](examples/paris.jpg)
 
+## Web version
+
+[`docs/`](docs) contains a static site that does the same thing in the browser: type a place, press Enter, download the PNG. It geocodes with Nominatim, fetches data from Overpass (with mirror fallback and an IndexedDB cache) and draws on a canvas. There is no backend.
+
+```bash
+cd docs && python3 -m http.server 8000   # then open http://localhost:8000
+node --test tests/                       # geometry tests, run from the repo root
+```
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys `docs/` to GitHub Pages on every push to `main`. Enable it once under Settings → Pages → Source: **GitHub Actions**.
+
+The Python version below remains the one to use for bigger areas, custom palettes and higher resolutions.
+
 ## Install
 
 Requires Python 3.10 or later.
